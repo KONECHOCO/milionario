@@ -5,8 +5,9 @@ import { fileURLToPath } from 'node:url'
 // Web portal builds: VITE_PORTAL=crazygames|gamemonetize|itch (npm run build:<portal>) use
 // src/monetization-portal.ts instead of src/monetization.ts (Unity Ads on iOS).
 
-// GameMonetize: SDK_OPTIONS must exist before sdk.js loads; its events reach the app as 'gm-sdk'
-const gameMonetizeSdk = (gameId: string) => `window.SDK_OPTIONS = { gameId: '${gameId}', onEvent: e => window.dispatchEvent(new CustomEvent('gm-sdk', { detail: e.name })) };
+// GameMonetize: SDK_OPTIONS must exist before sdk.js loads; its events reach the app as 'gm-sdk'.
+// One ad at launch (preroll) once the SDK is ready: GameMonetize also uses it to verify the integration.
+const gameMonetizeSdk = (gameId: string) => `window.SDK_OPTIONS = { gameId: '${gameId}', onEvent: e => { window.dispatchEvent(new CustomEvent('gm-sdk', { detail: e.name })); if (e.name === 'SDK_READY' && !window.gmPreroll) { window.gmPreroll = true; window.sdk.showBanner(); } } };
 (function (d, s, id) { const f = d.getElementsByTagName(s)[0]; if (d.getElementById(id)) return; const j = d.createElement(s); j.id = id; j.src = 'https://api.gamemonetize.com/sdk.js'; f.parentNode.insertBefore(j, f); })(document, 'script', 'gamemonetize-sdk');`
 
 export default defineConfig(({ mode }) => {
