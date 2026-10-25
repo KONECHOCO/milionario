@@ -1,6 +1,7 @@
 // Monetization for web game portals, used instead of ./monetization.ts by vite.config.ts.
 // - crazygames: CrazyGames SDK v3 ads (rewarded video for the extra lifeline and the revive,
 //   a midgame ad between games at most every 3 minutes), gameplay and loading events.
+// - gamemonetize: sdk.showBanner() at the same points (one format only); it ends with SDK_GAME_START.
 // - itch: no ads; rewards are always granted.
 // Same exports as monetization.ts, so App.tsx does not change between builds.
 
@@ -14,6 +15,7 @@ const PORTAL = import.meta.env.VITE_PORTAL as string | undefined
 const sdk = (): CrazySDK | undefined =>
   PORTAL === 'crazygames' ? (window as unknown as { CrazyGames?: { SDK?: CrazySDK } }).CrazyGames?.SDK : undefined
 
+const HAS_ADS = PORTAL === 'crazygames' || PORTAL === 'gamemonetize'
 const MIN_GAP_BETWEEN_MIDGAME_MS = 3 * 60 * 1000
 let ready = false
 let initPromise: Promise<boolean> | null = null
@@ -29,6 +31,10 @@ export async function getAdDiagnostics(): Promise<string> {
 export const isNativeAdsAvailable = () => true
 
 export function initializeMonetization(): Promise<boolean> {
+  if (PORTAL === 'gamemonetize') {
+    ready = true
+    return Promise.resolve(true)
+  }
   const s = sdk()
   if (!s) return Promise.resolve(false)
   if (!initPromise) {
@@ -59,7 +65,37 @@ export function setGameplayActive(active: boolean) {
   }
 }
 
+/** GameMonetize: without an ad within 5 s the game goes on (rewards still count); a stuck ad is released after 90 s. */
+function requestGameMonetizeAd(type: 'midgame' | 'rewarded'): Promise<boolean> {
+  const gm = (window as unknown as { sdk?: { showBanner?: () => void } }).sdk
+  const showBanner = gm?.showBanner?.bind(gm)
+  if (typeof showBanner !== 'function') return Promise.resolve(type === 'rewarded')
+  return new Promise((resolve) => {
+    let paused = false
+    const onEvent = (e: Event) => {
+      const name = (e as CustomEvent<string>).detail
+      if (name === 'SDK_GAME_PAUSE') paused = true
+      if (name === 'SDK_GAME_START') done(true)
+    }
+    const timer = setTimeout(() => { if (!paused) done(type === 'rewarded') }, 5000)
+    const cap = setTimeout(() => done(true), 90000)
+    function done(ok: boolean) {
+      window.removeEventListener('gm-sdk', onEvent)
+      clearTimeout(timer)
+      clearTimeout(cap)
+      resolve(ok)
+    }
+    window.addEventListener('gm-sdk', onEvent)
+    try {
+      showBanner()
+    } catch {
+      done(type === 'rewarded')
+    }
+  })
+}
+
 function requestAd(type: 'midgame' | 'rewarded'): Promise<boolean> {
+  if (PORTAL === 'gamemonetize') return requestGameMonetizeAd(type)
   const s = sdk()
   if (!s || !ready) return Promise.resolve(false)
   return new Promise((resolve) => {
@@ -76,15 +112,15 @@ function requestAd(type: 'midgame' | 'rewarded'): Promise<boolean> {
 }
 
 export async function showInterstitialAd(): Promise<boolean> {
-  if (PORTAL !== 'crazygames' || playing) return false
+  if (!HAS_ADS || playing) return false
   if (Date.now() - lastMidgameAt < MIN_GAP_BETWEEN_MIDGAME_MS) return false
   lastMidgameAt = Date.now()
   return requestAd('midgame')
 }
 
-/** Resolves true when the reward is earned: always on itch.io, after a full video (or when no video is available) on CrazyGames. */
+/** Resolves true when the reward is earned: always on itch.io, after the ad (or when none is available) on CrazyGames and GameMonetize. */
 export async function showRewardedAd(): Promise<boolean> {
-  if (PORTAL !== 'crazygames') return true
+  if (!HAS_ADS) return true
   if (!(await initializeMonetization())) return true
   return requestAd('rewarded')
 }

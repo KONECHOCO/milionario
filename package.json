@@ -12,7 +12,8 @@
     "assets:ios": "node scripts/generate-ios-assets.mjs",
     "screenshots:store": "node scripts/capture-store-screenshots.mjs",
     "build:crazygames": "tsc -b && vite build --mode crazygames",
-    "build:itch": "tsc -b && vite build --mode itch"
+    "build:itch": "tsc -b && vite build --mode itch",
+    "build:gamemonetize": "tsc -b && vite build --mode gamemonetize"
   },
   "dependencies": {
     "@capacitor/core": "^7.6.9",
