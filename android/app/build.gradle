@@ -4,7 +4,7 @@ android {
     namespace = "com.ikonet.milionario"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.ikonet.milionario"
+        applicationId "com.ikonet.milionarioquiz"
         manifestPlaceholders = [admobAppId: System.getenv("ADMOB_ANDROID_APP_ID") ?: "ca-app-pub-1151868778464777~2724699121"]
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
