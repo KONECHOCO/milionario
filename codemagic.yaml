@@ -18,14 +18,17 @@ workflows:
       node: 22
     scripts:
       - name: Install npm dependencies
-        script: npm ci
+        script: |
+          npm ci
+          # AdMob 8 needs WebViewNativeUIEngine, missing from the cached CocoaPods specs
+          pod repo update
       # AdMob ids come from .env.production (not secret); Pro = in-app purchase milionario_pro
       - name: Build web app and sync iOS project
         script: npm run mobile:sync
       - name: Install CocoaPods dependencies
         script: |
           cd ios/App
-          pod install
+          pod install --repo-update
       - name: Set up signing profiles
         script: xcode-project use-profiles
       - name: Apply Codemagic build number
