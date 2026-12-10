@@ -16,19 +16,21 @@
     "build:gamemonetize": "tsc -b && vite build --mode gamemonetize"
   },
   "dependencies": {
-    "@capacitor/core": "^7.6.9",
-    "@capacitor/ios": "^7.6.9",
+    "@capacitor-community/admob": "^8.5.1",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "@capgo/native-purchases": "^8.11.2",
     "@types/canvas-confetti": "^1.9.0",
     "canvas-confetti": "^1.9.4",
-    "capacitor-plugin-app-tracking-transparency": "^3.0.0",
-    "capacitor-unity-ads": "^1.0.0",
     "lucide-react": "^1.47.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^7.6.9",
+    "@capacitor/cli": "^8.6.3",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",

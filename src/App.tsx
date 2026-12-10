@@ -20,7 +20,6 @@ import {
 } from './data/questions';
 
 import { audioEngine } from './services/audioEngine';
-import { unityAdsService } from './services/unityAdsService';
 
 import { StudioBackground } from './components/StudioBackground';
 import { Header } from './components/Header';
@@ -31,13 +30,17 @@ import { Lifelines } from './components/Lifelines';
 import { AudienceModal } from './components/modals/AudienceModal';
 import { ExpertModal } from './components/modals/ExpertModal';
 import { UnityAdsModal } from './components/modals/UnityAdsModal';
-import { UnityDevDashboard } from './components/modals/UnityDevDashboard';
+import { ProModal } from './components/modals/ProModal';
+import { SettingsModal } from './components/modals/SettingsModal';
+import { ReferralCodeForm } from './components/ReferralCodeForm';
+import { PRO_TRANSLATIONS } from './i18n/proTranslations';
+import { PRO_PACK_IDS, PRO_PACK_LABELS, type ProPackId } from './data/proPacks';
+import { applyTheme, saveTheme, savedTheme, type ThemeId } from './theme';
 import { GameOverModal } from './components/modals/GameOverModal';
 import { StatsModal } from './components/modals/StatsModal';
 
-import { Play, Zap, LogOut, Tv, Timer, CalendarDays, Flame } from 'lucide-react';
-import { Capacitor } from '@capacitor/core';
-import { isNativeAdsAvailable, showInterstitialAd, showRewardedAd, getAdDiagnostics, lastAdError, setGameplayActive } from './monetization';
+import { Play, Zap, LogOut, Tv, Timer, CalendarDays, Flame, Crown, Lock, Mountain, Layers, ShieldCheck } from 'lucide-react';
+import { isNativeAdsAvailable, trackAdAction, showRewardedAd, getAdDiagnostics, lastAdError, setGameplayActive, useMonetization, toggleTestAds } from './monetization';
 
 const DEFAULT_LIFELINES: LifelinesType = {
   fiftyFifty: { used: false, active: true },
@@ -50,6 +53,7 @@ const DEFAULT_LIFELINES: LifelinesType = {
 const STATS_STORAGE_KEY = 'milionario_player_stats';
 const LANGUAGE_STORAGE_KEY = 'milionario_language';
 const DAILY_STORAGE_KEY = 'milionario_daily';
+const DAILY2_STORAGE_KEY = 'milionario_daily2';
 
 const DEFAULT_PLAYER_STATS: PlayerStats = {
   gamesPlayed: 0,
@@ -100,11 +104,16 @@ function initialLanguage(): Language {
 const todayKey = (date = new Date()) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
-const yesterdayKey = () => {
+const daysAgoKey = (days: number) => {
   const d = new Date();
-  d.setDate(d.getDate() - 1);
+  d.setDate(d.getDate() - days);
   return todayKey(d);
 };
+const yesterdayKey = () => daysAgoKey(1);
+
+/** Pro streak shield: a streak survives one missed day. */
+const streakAlive = (lastPlayed: string, isPro: boolean) =>
+  lastPlayed === todayKey() || lastPlayed === yesterdayKey() || (isPro && lastPlayed === daysAgoKey(2));
 
 interface DailyState {
   lastPlayed: string;
@@ -122,7 +131,8 @@ function readDailyState(): DailyState {
   return { lastPlayed: '', streak: 0, bestStreak: 0 };
 }
 
-const isTimedMode = (mode: GameMode) => mode === 'blitz' || mode === 'daily';
+const isTimedMode = (mode: GameMode) => mode === 'blitz' || mode === 'daily' || mode === 'daily2';
+const PRO_MODES: GameMode[] = ['marathon', 'pack', 'daily2'];
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(initialLanguage);
@@ -131,6 +141,12 @@ export default function App() {
   // Web portals: tell the portal when a game is running
   useEffect(() => setGameplayActive(gameState === 'playing'), [gameState]);
   const [gameMode, setGameMode] = useState<GameMode>('classic');
+  const [packId, setPackId] = useState<ProPackId>('screen');
+  const { isPro, bannerHeight } = useMonetization();
+  const [showPro, setShowPro] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [theme, setTheme] = useState<ThemeId>(savedTheme);
+  useEffect(() => applyTheme(theme, isPro), [theme, isPro]);
 
   const [currentLevelIndex, setCurrentLevelIndex] = useState<number>(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
@@ -154,7 +170,6 @@ export default function App() {
   const [activeAd, setActiveAd] = useState<{ type: AdType; reason?: string } | null>(null);
   const [adLoading, setAdLoading] = useState<boolean>(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [showUnityDashboard, setShowUnityDashboard] = useState<boolean>(false);
   const [showStatsModal, setShowStatsModal] = useState<boolean>(false);
 
   // GameOver state
@@ -173,14 +188,15 @@ export default function App() {
     }
   });
   const [daily, setDaily] = useState<DailyState>(readDailyState);
-
-  const [unityStats, setUnityStats] = useState(unityAdsService.getStats());
+  const [daily2Played, setDaily2Played] = useState<string>(() => safeStorageGet(DAILY2_STORAGE_KEY) ?? '');
 
   const t = UI_TRANSLATIONS[language];
+  const pt = PRO_TRANSLATIONS[language];
   const prizeLadder = getPrizeLadder(gameMode);
   const safetyCheckpoints = getSafetyCheckpoints(gameMode);
   const dailyDoneToday = daily.lastPlayed === todayKey();
-  const visibleStreak = daily.lastPlayed === todayKey() || daily.lastPlayed === yesterdayKey() ? daily.streak : 0;
+  const daily2DoneToday = daily2Played === todayKey();
+  const visibleStreak = streakAlive(daily.lastPlayed, isPro) ? daily.streak : 0;
 
   useEffect(() => {
     safeStorageSet(STATS_STORAGE_KEY, JSON.stringify(playerStats));
@@ -223,10 +239,6 @@ export default function App() {
     }
   };
 
-  const refreshAdStats = () => {
-    setUnityStats(unityAdsService.getStats());
-  };
-
   const handleToggleSound = () => {
     const muted = audioEngine.toggleMute();
     setIsMuted(muted);
@@ -238,8 +250,8 @@ export default function App() {
   };
 
   // Helper to load a randomized question for a level
-  const loadRandomQuestion = (levelNumber: number, usedSet: Set<string>, mode: GameMode = gameMode) => {
-    const q = getRandomQuestionForLevel(levelNumber, usedSet, mode, rngRef.current);
+  const loadRandomQuestion = (levelNumber: number, usedSet: Set<string>, mode: GameMode = gameMode, pack: ProPackId = packId) => {
+    const q = getRandomQuestionForLevel(levelNumber, usedSet, mode, rngRef.current, pack);
     setCurrentQuestion(q);
     const newSet = new Set(usedSet);
     newSet.add(q.id);
@@ -248,21 +260,28 @@ export default function App() {
   };
 
   // Start new game
-  const handleStartGame = (mode: GameMode) => {
+  const handleStartGame = (mode: GameMode, pack: ProPackId = packId) => {
+    if (PRO_MODES.includes(mode) && !isPro) {
+      setShowPro(true);
+      return;
+    }
     if (mode === 'daily' && dailyDoneToday) return;
-    rngRef.current = mode === 'daily' ? seededRandom(`daily-${todayKey()}`) : Math.random;
+    if (mode === 'daily2' && daily2DoneToday) return;
+    rngRef.current =
+      mode === 'daily' ? seededRandom(`daily-${todayKey()}`) : mode === 'daily2' ? seededRandom(`daily2-${todayKey()}`) : Math.random;
 
     setGameMode(mode);
+    setPackId(pack);
     setGameState('playing');
     setCurrentLevelIndex(0);
     setSelectedOption(null);
     setDisabledOptions([]);
     setAnswerState('idle');
     setLifelines(DEFAULT_LIFELINES);
-    setCanRevive(mode !== 'daily');
+    setCanRevive(mode !== 'daily' && mode !== 'daily2');
     resetTimer(mode);
 
-    loadRandomQuestion(1, new Set<string>(), mode);
+    loadRandomQuestion(1, new Set<string>(), mode, pack);
 
     audioEngine.startTensionBGM();
     setPlayerStats((prev) => ({
@@ -308,6 +327,13 @@ export default function App() {
     handleWrongAnswer();
   };
 
+  const countCategoryAnswer = (category: string, correct: boolean) => {
+    setPlayerStats((prev) => {
+      const [answered, right] = prev.categories?.[category] ?? [0, 0];
+      return { ...prev, categories: { ...prev.categories, [category]: [answered + 1, right + (correct ? 1 : 0)] } };
+    });
+  };
+
   // Confirm Answer
   const handleConfirmAnswer = () => {
     if (selectedOption === null || !currentQuestion) return;
@@ -317,6 +343,7 @@ export default function App() {
     // Reveal after a short suspense delay
     setTimeout(() => {
       const isCorrect = selectedOption === currentQuestion.correctAnswer;
+      countCategoryAnswer(currentQuestion.category, isCorrect);
 
       if (isCorrect) {
         setAnswerState('correct');
@@ -328,13 +355,16 @@ export default function App() {
         setPlayerStats((prev) => ({
           ...prev,
           correctAnswersCount: prev.correctAnswersCount + 1,
-          highestLadderLevel: Math.max(prev.highestLadderLevel, currentLevelIndex + 1)
+          highestLadderLevel: Math.max(prev.highestLadderLevel, currentLevelIndex + 1),
+          marathonBest: gameMode === 'marathon' ? Math.max(prev.marathonBest ?? 0, currentLevelIndex + 1) : prev.marathonBest
         }));
 
-        setTimeout(() => {
+        setTimeout(async () => {
           if (isLastQuestion) {
             handleEndGame(wonThisRound, true, false);
           } else {
+            // Interstitial video every 2 answers (45 s apart): the next question and its timer start after it
+            await trackAdAction();
             // Advance to next level with fresh randomized question
             const nextLevelIdx = currentLevelIndex + 1;
             setCurrentLevelIndex(nextLevelIdx);
@@ -355,7 +385,7 @@ export default function App() {
     setDaily((prev) => {
       const today = todayKey();
       if (prev.lastPlayed === today) return prev;
-      const streak = prev.lastPlayed === yesterdayKey() ? prev.streak + 1 : 1;
+      const streak = streakAlive(prev.lastPlayed, isPro) ? prev.streak + 1 : 1;
       const next = { lastPlayed: today, streak, bestStreak: Math.max(prev.bestStreak, streak) };
       safeStorageSet(DAILY_STORAGE_KEY, JSON.stringify(next));
       return next;
@@ -375,6 +405,10 @@ export default function App() {
       audioEngine.playVictory();
     }
     if (gameMode === 'daily') recordDailyPlayed();
+    if (gameMode === 'daily2') {
+      setDaily2Played(todayKey());
+      safeStorageSet(DAILY2_STORAGE_KEY, todayKey());
+    }
 
     setPlayerStats((prev) => ({
       ...prev,
@@ -383,15 +417,10 @@ export default function App() {
       superWins: victory && gameMode === 'super' ? prev.superWins + 1 : prev.superWins
     }));
 
-    // Interstitial every few games, never when the player can still use the revive video
-    const config = unityAdsService.getConfig();
+    // The last answer counts too, but never while the player can still use the revive video
     if (walkedAway) setCanRevive(false);
     const offerRevive = canRevive && !victory && !walkedAway;
-    if (!offerRevive && (playerStats.gamesPlayed % config.autoInterstitialFrequency === 0)) {
-      setTimeout(() => {
-        requestAd({ type: 'interstitial' });
-      }, 1000);
-    }
+    if (!offerRevive) setTimeout(() => trackAdAction(), 1000);
   };
 
   // Walk Away with cash
@@ -517,8 +546,12 @@ export default function App() {
     requestAd({ type: 'rewarded', reason: 'Game Revive / Second Chance' });
   };
 
-  // Real Unity Ads on native iOS; simulated modal in the web preview.
+  // Real AdMob video in the store apps; simulated modal in the web preview; no video with Pro.
   const requestAd = (ad: { type: AdType; reason?: string }) => {
+    if (isPro && ad.type === 'rewarded') {
+      applyAdReward(true, ad.reason);
+      return;
+    }
     if (!isNativeAdsAvailable()) {
       setActiveAd(ad);
       return;
@@ -535,13 +568,10 @@ export default function App() {
         }
         applyAdReward(granted, ad.reason);
       });
-    } else if (ad.type === 'interstitial') {
-      showInterstitialAd();
     }
   };
 
   const handleAdClosed = (rewardGranted: boolean) => {
-    refreshAdStats();
     applyAdReward(rewardGranted, activeAd?.reason);
     setActiveAd(null);
   };
@@ -587,13 +617,15 @@ export default function App() {
         isMuted={isMuted}
         onToggleSound={handleToggleSound}
         onOpenStats={() => setShowStatsModal(true)}
-        onOpenUnityDashboard={() => setShowUnityDashboard(true)}
-        unityImpressionsCount={unityStats.totalImpressions}
+        onOpenPro={() => setShowPro(true)}
+        onOpenSettings={() => setShowSettings(true)}
+        isPro={isPro}
+        proLabel={pt.getPro}
         onLogoTap={handleLogoTap}
       />
 
       {/* Main Content View */}
-      <main style={{ flex: 1, position: 'relative', zIndex: 1, padding: '0 16px 24px 16px' }}>
+      <main style={{ flex: 1, position: 'relative', zIndex: 1, padding: `0 16px ${24 + bannerHeight}px 16px` }}>
         {gameState === 'menu' && (
           <div
             style={{
@@ -746,31 +778,78 @@ export default function App() {
               </div>
             </div>
 
-            {/* Simulated banner placeholder (web preview only, never on the game portals) */}
-            {!Capacitor.isNativePlatform() && !import.meta.env.VITE_PORTAL && <div
-              className="glass-panel"
-              style={{
-                padding: '14px 20px',
-                borderRadius: '16px',
-                border: '1px solid #4338ca',
-                background: 'rgba(30, 27, 75, 0.6)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                maxWidth: '720px',
-                margin: '0 auto'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Tv size={20} color="#818cf8" />
-                <span style={{ fontSize: '0.8rem', color: '#a5b4fc', fontWeight: 700 }}>
-                  {t.unityBanner}
-                </span>
+            {/* Pro modes (shown to everyone: locked ones open the Pro screen), not on the web portals */}
+            {!import.meta.env.VITE_PORTAL && (
+              <div
+                className="glass-panel"
+                style={{ padding: '24px 20px', borderRadius: '24px', border: '1px solid var(--gold-primary)', marginBottom: '20px', textAlign: 'left' }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, gap: 10, flexWrap: 'wrap' }}>
+                  <h3 style={{ fontFamily: 'var(--font-heading)', color: 'var(--gold-light)', fontWeight: 900, fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <Crown size={20} /> PRO
+                  </h3>
+                  {!isPro && (
+                    <button
+                      onClick={() => setShowPro(true)}
+                      style={{ background: 'var(--gold-gradient)', border: 'none', color: '#000', fontWeight: 900, borderRadius: 12, padding: '8px 16px', cursor: 'pointer' }}
+                    >
+                      {pt.getPro}
+                    </button>
+                  )}
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '14px' }}>
+                  <button
+                    onClick={() => handleStartGame('marathon')}
+                    style={{ ...modeButtonBase, padding: '18px', background: 'linear-gradient(135deg, #0f766e 0%, #155e75 100%)', color: '#fff' }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                      <Mountain size={20} />
+                      <h4 style={{ fontFamily: 'var(--font-heading)', fontWeight: 900, fontSize: '1rem', flex: 1 }}>{pt.playMarathon}</h4>
+                      {!isPro && <Lock size={16} />}
+                    </div>
+                    <p style={{ fontSize: '0.8rem', opacity: 0.9 }}>{pt.marathonDesc}</p>
+                  </button>
+                  <button
+                    onClick={() => handleStartGame('daily2')}
+                    disabled={isPro && daily2DoneToday}
+                    style={{ ...modeButtonBase, padding: '18px', background: 'linear-gradient(135deg, #6d28d9 0%, #9d174d 100%)', color: '#fff', opacity: isPro && daily2DoneToday ? 0.6 : 1 }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                      <CalendarDays size={20} />
+                      <h4 style={{ fontFamily: 'var(--font-heading)', fontWeight: 900, fontSize: '1rem', flex: 1 }}>{pt.playDaily2}</h4>
+                      {!isPro && <Lock size={16} />}
+                    </div>
+                    <p style={{ fontSize: '0.8rem', opacity: 0.9 }}>{isPro && daily2DoneToday ? pt.daily2Done : pt.daily2Desc}</p>
+                  </button>
+                </div>
+
+                <div style={{ color: '#cbd5e1', fontWeight: 800, margin: '18px 0 10px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Layers size={18} color="var(--gold-primary)" /> {pt.packsTitle}
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: '10px' }}>
+                  {PRO_PACK_IDS.map((pack) => (
+                    <button
+                      key={pack}
+                      onClick={() => handleStartGame('pack', pack)}
+                      style={{ ...modeButtonBase, padding: '14px', borderRadius: 14, background: 'rgba(15, 23, 42, 0.8)', border: '1px solid var(--card-border)', color: '#fff' }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800 }}>
+                        <span style={{ flex: 1 }}>{PRO_PACK_LABELS[pack][language]}</span>
+                        {!isPro && <Lock size={14} color="var(--gold-light)" />}
+                      </div>
+                      <p style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: 4 }}>{pt.packDesc}</p>
+                    </button>
+                  ))}
+                </div>
+                {isPro && (
+                  <p style={{ marginTop: 14, fontSize: '0.8rem', color: '#6ee7b7', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <ShieldCheck size={16} /> {pt.streakShield}
+                  </p>
+                )}
               </div>
-              <span style={{ fontSize: '0.75rem', color: '#cbd5e1' }}>
-                Game ID: {unityAdsService.getConfig().gameId}
-              </span>
-            </div>}
+            )}
+
+            <ReferralCodeForm currentLanguage={language} onMessage={setNotice} />
           </div>
         )}
 
@@ -796,6 +875,8 @@ export default function App() {
                 onUseExpert={handleUseExpert}
                 onUseSwap={handleUseSwap}
                 onWatchAdExtraLifeline={handleWatchAdExtraLifeline}
+                isPro={isPro}
+                extraTitle={isPro ? pt.extraLifelinePro : undefined}
                 disabled={adLoading || answerState === 'locked' || answerState === 'correct' || answerState === 'wrong'}
               />
 
@@ -865,6 +946,16 @@ export default function App() {
             style={{ width: '92%', maxWidth: '640px', maxHeight: '80vh', overflow: 'auto', padding: '16px', fontSize: '0.72rem', color: '#e2e8f0', whiteSpace: 'pre-wrap', userSelect: 'text' }}
           >
             {diagnostics}
+            {'\n\n'}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setNotice(`Test ads: ${toggleTestAds() ? 'ON' : 'OFF'} (restart the app)`);
+              }}
+              style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid #64748b', background: '#1e293b', color: '#fff', fontWeight: 700 }}
+            >
+              Test ads on/off
+            </button>
           </pre>
         </div>
       )}
@@ -921,14 +1012,19 @@ export default function App() {
         />
       )}
 
-      {showUnityDashboard && (
-        <UnityDevDashboard
+      {showPro && <ProModal currentLanguage={language} onClose={() => setShowPro(false)} onMessage={setNotice} />}
+
+      {showSettings && (
+        <SettingsModal
           currentLanguage={language}
-          onClose={() => {
-            setShowUnityDashboard(false);
-            refreshAdStats();
+          theme={theme}
+          onThemeChange={(id) => {
+            setTheme(id);
+            saveTheme(id);
           }}
-          onTestAd={(type) => setActiveAd({ type })}
+          onOpenPro={() => setShowPro(true)}
+          onMessage={setNotice}
+          onClose={() => setShowSettings(false)}
         />
       )}
 
@@ -937,6 +1033,11 @@ export default function App() {
           stats={playerStats}
           currentLanguage={language}
           onClose={() => setShowStatsModal(false)}
+          isPro={isPro}
+          onOpenPro={() => {
+            setShowStatsModal(false);
+            setShowPro(true);
+          }}
         />
       )}
 
@@ -947,7 +1048,8 @@ export default function App() {
           isSafetyRetained={isSafetyRetained}
           canReviveWithAd={canRevive}
           currentLanguage={language}
-          onPlayAgain={() => (gameMode === 'daily' ? setGameState('menu') : handleStartGame(gameMode))}
+          onPlayAgain={() => (gameMode === 'daily' || gameMode === 'daily2' ? setGameState('menu') : handleStartGame(gameMode))}
+          proReviveLabel={isPro ? pt.revivePro : undefined}
           onBackToMenu={() => setGameState('menu')}
           onWatchAdRevive={handleWatchAdRevive}
         />

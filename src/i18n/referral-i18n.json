@@ -1,0 +1,189 @@
+{
+ "it": {
+  "question": "Hai un codice invito?",
+  "title": "Codice invito",
+  "placeholder": "Es. AMADOU123",
+  "apply": "Applica",
+  "applied": "Codice invito applicato:",
+  "invalid": "Codice non valido. Controlla e riprova.",
+  "network": "Connessione assente. Riprova tra poco.",
+  "expired": "Il codice invito si può inserire solo nei primi 7 giorni dall’installazione.",
+  "hint": "Se qualcuno ti ha consigliato l’app, inserisci il suo codice: per te non cambia nulla e non raccogliamo dati personali."
+ },
+ "en": {
+  "question": "Have an invitation code?",
+  "title": "Invitation code",
+  "placeholder": "E.g. AMADOU123",
+  "apply": "Apply",
+  "applied": "Invitation code applied:",
+  "invalid": "Invalid code. Please check and try again.",
+  "network": "No connection. Please try again shortly.",
+  "expired": "An invitation code can only be entered within 7 days of installing.",
+  "hint": "If someone recommended this app to you, enter their code: nothing changes for you and we collect no personal data."
+ },
+ "es": {
+  "question": "¿Tienes un código de invitación?",
+  "title": "Código de invitación",
+  "placeholder": "Ej. AMADOU123",
+  "apply": "Aplicar",
+  "applied": "Código de invitación aplicado:",
+  "invalid": "Código no válido. Revísalo e inténtalo de nuevo.",
+  "network": "Sin conexión. Inténtalo de nuevo en un momento.",
+  "expired": "El código de invitación solo se puede introducir en los primeros 7 días tras la instalación.",
+  "hint": "Si alguien te recomendó la app, introduce su código: para ti no cambia nada y no recopilamos datos personales."
+ },
+ "fr": {
+  "question": "Tu as un code d’invitation ?",
+  "title": "Code d’invitation",
+  "placeholder": "Ex. AMADOU123",
+  "apply": "Valider",
+  "applied": "Code d’invitation appliqué :",
+  "invalid": "Code invalide. Vérifie et réessaie.",
+  "network": "Pas de connexion. Réessaie dans un instant.",
+  "expired": "Le code d’invitation ne peut être saisi que dans les 7 jours suivant l’installation.",
+  "hint": "Si quelqu’un t’a recommandé l’appli, saisis son code : rien ne change pour toi et nous ne collectons aucune donnée personnelle."
+ },
+ "de": {
+  "question": "Hast du einen Einladungscode?",
+  "title": "Einladungscode",
+  "placeholder": "z. B. AMADOU123",
+  "apply": "Einlösen",
+  "applied": "Einladungscode eingelöst:",
+  "invalid": "Ungültiger Code. Bitte prüfen und erneut versuchen.",
+  "network": "Keine Verbindung. Bitte gleich erneut versuchen.",
+  "expired": "Ein Einladungscode kann nur in den ersten 7 Tagen nach der Installation eingegeben werden.",
+  "hint": "Wenn dir jemand die App empfohlen hat, gib seinen Code ein: Für dich ändert sich nichts und wir erfassen keine persönlichen Daten."
+ },
+ "pt": {
+  "question": "Tem um código de convite?",
+  "title": "Código de convite",
+  "placeholder": "Ex. AMADOU123",
+  "apply": "Aplicar",
+  "applied": "Código de convite aplicado:",
+  "invalid": "Código inválido. Verifique e tente novamente.",
+  "network": "Sem ligação. Tente novamente daqui a pouco.",
+  "expired": "O código de convite só pode ser introduzido nos primeiros 7 dias após a instalação.",
+  "hint": "Se alguém lhe recomendou a app, introduza o código dessa pessoa: para si nada muda e não recolhemos dados pessoais."
+ },
+ "ja": {
+  "question": "招待コードをお持ちですか？",
+  "title": "招待コード",
+  "placeholder": "例：AMADOU123",
+  "apply": "適用",
+  "applied": "招待コードを適用しました：",
+  "invalid": "無効なコードです。確認してもう一度お試しください。",
+  "network": "接続がありません。しばらくしてからもう一度お試しください。",
+  "expired": "招待コードはインストール後7日以内のみ入力できます。",
+  "hint": "このアプリを勧めてくれた人がいれば、その人のコードを入力してください。あなたへの影響はなく、個人データも収集しません。"
+ },
+ "nl": {
+  "question": "Heb je een uitnodigingscode?",
+  "title": "Uitnodigingscode",
+  "placeholder": "Bijv. AMADOU123",
+  "apply": "Toepassen",
+  "applied": "Uitnodigingscode toegepast:",
+  "invalid": "Ongeldige code. Controleer en probeer opnieuw.",
+  "network": "Geen verbinding. Probeer het zo opnieuw.",
+  "expired": "Een uitnodigingscode kan alleen binnen 7 dagen na installatie worden ingevoerd.",
+  "hint": "Heeft iemand je de app aangeraden? Voer dan zijn of haar code in: voor jou verandert er niets en we verzamelen geen persoonsgegevens."
+ },
+ "pl": {
+  "question": "Masz kod zaproszenia?",
+  "title": "Kod zaproszenia",
+  "placeholder": "Np. AMADOU123",
+  "apply": "Zastosuj",
+  "applied": "Zastosowano kod zaproszenia:",
+  "invalid": "Nieprawidłowy kod. Sprawdź i spróbuj ponownie.",
+  "network": "Brak połączenia. Spróbuj ponownie za chwilę.",
+  "expired": "Kod zaproszenia można wpisać tylko w ciągu 7 dni od instalacji.",
+  "hint": "Jeśli ktoś polecił ci tę aplikację, wpisz jego kod: dla ciebie nic się nie zmienia, a my nie zbieramy danych osobowych."
+ },
+ "ro": {
+  "question": "Ai un cod de invitație?",
+  "title": "Cod de invitație",
+  "placeholder": "Ex. AMADOU123",
+  "apply": "Aplică",
+  "applied": "Cod de invitație aplicat:",
+  "invalid": "Cod invalid. Verifică și încearcă din nou.",
+  "network": "Fără conexiune. Încearcă din nou în curând.",
+  "expired": "Codul de invitație poate fi introdus doar în primele 7 zile de la instalare.",
+  "hint": "Dacă cineva ți-a recomandat aplicația, introdu codul său: pentru tine nu se schimbă nimic și nu colectăm date personale."
+ },
+ "ru": {
+  "question": "Есть код приглашения?",
+  "title": "Код приглашения",
+  "placeholder": "Напр. AMADOU123",
+  "apply": "Применить",
+  "applied": "Код приглашения применён:",
+  "invalid": "Неверный код. Проверьте и попробуйте снова.",
+  "network": "Нет соединения. Попробуйте чуть позже.",
+  "expired": "Код приглашения можно ввести только в течение 7 дней после установки.",
+  "hint": "Если вам кто-то порекомендовал приложение, введите его код: для вас ничего не меняется, и мы не собираем персональные данные."
+ },
+ "sv": {
+  "question": "Har du en inbjudningskod?",
+  "title": "Inbjudningskod",
+  "placeholder": "T.ex. AMADOU123",
+  "apply": "Använd",
+  "applied": "Inbjudningskod tillämpad:",
+  "invalid": "Ogiltig kod. Kontrollera och försök igen.",
+  "network": "Ingen anslutning. Försök igen om en stund.",
+  "expired": "En inbjudningskod kan bara anges inom 7 dagar efter installationen.",
+  "hint": "Om någon har rekommenderat appen till dig, ange personens kod: för dig ändras ingenting och vi samlar inte in några personuppgifter."
+ },
+ "tr": {
+  "question": "Davet kodun var mı?",
+  "title": "Davet kodu",
+  "placeholder": "Örn. AMADOU123",
+  "apply": "Uygula",
+  "applied": "Davet kodu uygulandı:",
+  "invalid": "Geçersiz kod. Kontrol edip tekrar dene.",
+  "network": "Bağlantı yok. Birazdan tekrar dene.",
+  "expired": "Davet kodu yalnızca kurulumdan sonraki 7 gün içinde girilebilir.",
+  "hint": "Uygulamayı sana biri önerdiyse onun kodunu gir: senin için hiçbir şey değişmez ve kişisel veri toplamayız."
+ },
+ "uk": {
+  "question": "Маєте код запрошення?",
+  "title": "Код запрошення",
+  "placeholder": "Напр. AMADOU123",
+  "apply": "Застосувати",
+  "applied": "Код запрошення застосовано:",
+  "invalid": "Неправильний код. Перевірте й спробуйте ще раз.",
+  "network": "Немає з’єднання. Спробуйте трохи пізніше.",
+  "expired": "Код запрошення можна ввести лише протягом 7 днів після встановлення.",
+  "hint": "Якщо вам хтось порадив застосунок, введіть його код: для вас нічого не змінюється, і ми не збираємо персональні дані."
+ },
+ "zh": {
+  "question": "有邀请码吗？",
+  "title": "邀请码",
+  "placeholder": "例如 AMADOU123",
+  "apply": "使用",
+  "applied": "已使用邀请码：",
+  "invalid": "邀请码无效，请检查后重试。",
+  "network": "无网络连接，请稍后重试。",
+  "expired": "邀请码只能在安装后 7 天内输入。",
+  "hint": "如果有人向你推荐了这款应用，请输入他的邀请码：对你没有任何影响，我们也不会收集个人数据。"
+ },
+ "ar": {
+  "question": "هل لديك رمز دعوة؟",
+  "title": "رمز الدعوة",
+  "placeholder": "مثال: AMADOU123",
+  "apply": "تطبيق",
+  "applied": "تم تطبيق رمز الدعوة:",
+  "invalid": "رمز غير صالح. تحقّق وحاول مرة أخرى.",
+  "network": "لا يوجد اتصال. حاول مرة أخرى بعد قليل.",
+  "expired": "لا يمكن إدخال رمز الدعوة إلا خلال 7 أيام من التثبيت.",
+  "hint": "إذا أوصاك أحد بهذا التطبيق، أدخل رمزه: لن يتغير شيء بالنسبة إليك ولا نجمع أي بيانات شخصية."
+ },
+ "ko": {
+  "question": "초대 코드가 있나요?",
+  "title": "초대 코드",
+  "placeholder": "예: AMADOU123",
+  "apply": "적용",
+  "applied": "초대 코드가 적용되었습니다:",
+  "invalid": "잘못된 코드입니다. 확인 후 다시 시도하세요.",
+  "network": "인터넷 연결이 없습니다. 잠시 후 다시 시도하세요.",
+  "expired": "초대 코드는 설치 후 7일 이내에만 입력할 수 있습니다.",
+  "hint": "이 앱을 추천해 준 사람이 있다면 그 사람의 코드를 입력하세요. 당신에게는 아무것도 달라지지 않으며 개인 정보도 수집하지 않습니다."
+ }
+}

@@ -253,3 +253,9 @@ body {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+button,
+input,
+select {
+  font-family: inherit;
+}

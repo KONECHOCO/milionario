@@ -13,18 +13,13 @@ workflows:
         BUNDLE_ID: com.ikonet.milionario
         XCODE_WORKSPACE: ios/App/App.xcworkspace
         XCODE_SCHEME: App
-        VITE_UNITY_IOS_GAME_ID: "800376890"
-        VITE_UNITY_TEST_MODE: "true"
-        VITE_UNITY_INTERSTITIAL_PLACEMENT_ID: BP_Interstitial_iOS
-        VITE_UNITY_REWARDED_PLACEMENT_ID: BP_Rewarded_iOS
       xcode: latest
       cocoapods: default
       node: 22
     scripts:
       - name: Install npm dependencies
         script: npm ci
-      - name: Patch Unity Ads Swift compatibility
-        script: node scripts/patch-unity-ads.mjs
+      # AdMob ids come from .env.production (not secret); Pro = in-app purchase milionario_pro
       - name: Build web app and sync iOS project
         script: npm run mobile:sync
       - name: Install CocoaPods dependencies

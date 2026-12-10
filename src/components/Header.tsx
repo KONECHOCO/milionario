@@ -1,6 +1,5 @@
 import React from 'react';
-import { Capacitor } from '@capacitor/core';
-import { Volume2, VolumeX, Globe, Trophy, Tv } from 'lucide-react';
+import { Volume2, VolumeX, Globe, Trophy, Crown, Settings } from 'lucide-react';
 import type { Language } from '../types';
 import { UI_TRANSLATIONS } from '../i18n/translations';
 
@@ -10,8 +9,10 @@ interface HeaderProps {
   isMuted: boolean;
   onToggleSound: () => void;
   onOpenStats: () => void;
-  onOpenUnityDashboard: () => void;
-  unityImpressionsCount: number;
+  onOpenPro: () => void;
+  onOpenSettings: () => void;
+  isPro: boolean;
+  proLabel: string;
   onLogoTap?: () => void;
 }
 
@@ -29,11 +30,14 @@ export const Header: React.FC<HeaderProps> = ({
   isMuted,
   onToggleSound,
   onOpenStats,
-  onOpenUnityDashboard,
-  unityImpressionsCount,
+  onOpenPro,
+  onOpenSettings,
+  isPro,
+  proLabel,
   onLogoTap
 }) => {
   const t = UI_TRANSLATIONS[currentLanguage];
+  const showPro = !import.meta.env.VITE_PORTAL;
 
   return (
     <header 
@@ -120,40 +124,19 @@ export const Header: React.FC<HeaderProps> = ({
           </select>
         </div>
 
-        {/* Unity Ads Dev Dashboard Button (web preview only) */}
-        {!Capacitor.isNativePlatform() && !import.meta.env.VITE_PORTAL && <button
-          onClick={onOpenUnityDashboard}
-          title={t.unityAdsManager}
-          style={{
-            background: 'linear-gradient(135deg, #4f46e5 0%, #3730a3 100%)',
-            border: '1px solid #818cf8',
-            color: '#fff',
-            padding: '7px 14px',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            fontWeight: 700,
-            fontSize: '0.85rem',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            boxShadow: '0 0 12px rgba(79, 70, 229, 0.4)'
-          }}
-        >
-          <Tv size={16} />
-          <span>Unity Ads</span>
-          <span
-            style={{
-              background: '#ef4444',
-              color: '#fff',
-              borderRadius: '10px',
-              padding: '1px 7px',
-              fontSize: '0.7rem',
-              fontWeight: 900
-            }}
-          >
-            {unityImpressionsCount}
+        {/* PRO: badge when owned, otherwise the upgrade button (store apps and web preview, not the portals) */}
+        {showPro && (isPro ? (
+          <span style={{ background: 'var(--gold-gradient)', color: '#000', fontWeight: 900, fontSize: '0.75rem', padding: '6px 10px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <Crown size={14} /> PRO
           </span>
-        </button>}
+        ) : (
+          <button
+            onClick={onOpenPro}
+            style={{ background: 'var(--gold-gradient)', border: 'none', color: '#000', padding: '7px 12px', borderRadius: '8px', cursor: 'pointer', fontWeight: 900, fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 0 12px rgba(245, 158, 11, 0.5)' }}
+          >
+            <Crown size={16} /> {proLabel}
+          </button>
+        ))}
 
         {/* Stats Button */}
         <button
@@ -173,6 +156,16 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <Trophy size={18} />
         </button>
+
+        {showPro && (
+          <button
+            onClick={onOpenSettings}
+            aria-label="Settings"
+            style={{ background: 'rgba(15, 23, 42, 0.8)', border: '1px solid var(--card-border)', color: '#cbd5e1', padding: '7px 12px', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+          >
+            <Settings size={18} />
+          </button>
+        )}
 
         {/* Audio Toggle Button */}
         <button

@@ -1,5 +1,6 @@
 import type { Question, LocalizedOptions, GameMode, Language } from '../types';
 import { EXTRA_QUESTIONS } from './questionBank';
+import { PRO_PACK_QUESTIONS, type ProPackId } from './proPacks';
 
 export const QUESTION_BANK: Question[] = [
   // --- LEVEL 1 (€100) ---
@@ -593,15 +594,27 @@ export const SAFETY_CHECKPOINTS_SHORT = [5];
 
 export const BLITZ_SECONDS_PER_QUESTION = 20;
 
+// Pro: Marathon, 30 questions up to 10 million
+export const MARATHON_PRIZE_LADDER = [
+  100, 200, 300, 500, 1000, 2000, 3000, 5000, 7500, 10000,
+  15000, 20000, 30000, 50000, 75000, 100000, 150000, 200000, 300000, 500000,
+  750000, 1000000, 1500000, 2000000, 3000000, 4000000, 5000000, 6500000, 8000000, 10000000,
+];
+export const SAFETY_CHECKPOINTS_MARATHON = [10, 20];
+
+const isShortMode = (mode: GameMode) => mode === 'blitz' || mode === 'daily' || mode === 'daily2' || mode === 'pack';
+
 export function getPrizeLadder(mode: GameMode): number[] {
   if (mode === 'super') return SUPER_PRIZE_LADDER;
-  if (mode === 'blitz' || mode === 'daily') return SHORT_PRIZE_LADDER;
+  if (mode === 'marathon') return MARATHON_PRIZE_LADDER;
+  if (isShortMode(mode)) return SHORT_PRIZE_LADDER;
   return CLASSIC_PRIZE_LADDER;
 }
 
 export function getSafetyCheckpoints(mode: GameMode): number[] {
   if (mode === 'super') return SAFETY_CHECKPOINTS_SUPER;
-  if (mode === 'blitz' || mode === 'daily') return SAFETY_CHECKPOINTS_SHORT;
+  if (mode === 'marathon') return SAFETY_CHECKPOINTS_MARATHON;
+  if (isShortMode(mode)) return SAFETY_CHECKPOINTS_SHORT;
   return SAFETY_CHECKPOINTS_CLASSIC;
 }
 
@@ -620,7 +633,8 @@ export const QUESTION_COUNT = ALL_QUESTIONS.length;
 /** Maps a ladder position to a difficulty tier for the given mode. */
 export function tierForLevel(level: number, mode: GameMode): number {
   if (mode === 'super') return Math.min(6, Math.ceil(level / 4));
-  if (mode === 'blitz' || mode === 'daily') return Math.min(5, Math.ceil(level / 2));
+  if (mode === 'marathon') return Math.min(6, Math.ceil(level / 5));
+  if (isShortMode(mode)) return Math.min(5, Math.ceil(level / 2));
   return Math.min(5, Math.ceil(level / 3));
 }
 
@@ -668,25 +682,28 @@ export function getRandomQuestionForLevel(
   level: number,
   usedIds: Set<string>,
   mode: GameMode = 'classic',
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  pack?: ProPackId
 ): Question {
   const tier = tierForLevel(level, mode);
-  const seen = mode === 'daily' ? new Set<string>() : new Set(readHistory());
+  const isDaily = mode === 'daily' || mode === 'daily2';
+  const seen = isDaily ? new Set<string>() : new Set(readHistory());
+  const pool: TieredQuestion[] = mode === 'pack' && pack ? PRO_PACK_QUESTIONS[pack] : ALL_QUESTIONS;
   const tiersToTry = [tier, tier - 1, tier + 1, tier - 2, tier + 2].filter((t) => t >= 1 && t <= 6);
 
   let candidates: TieredQuestion[] = [];
   for (const avoidSeen of [true, false]) {
     for (const t of tiersToTry) {
-      candidates = ALL_QUESTIONS.filter((q) => q.tier === t && !usedIds.has(q.id) && !(avoidSeen && seen.has(q.id)));
+      candidates = pool.filter((q) => q.tier === t && !usedIds.has(q.id) && !(avoidSeen && seen.has(q.id)));
       if (candidates.length > 0) break;
     }
     if (candidates.length > 0) break;
   }
-  if (candidates.length === 0) candidates = ALL_QUESTIONS.filter((q) => !usedIds.has(q.id));
-  if (candidates.length === 0) candidates = ALL_QUESTIONS;
+  if (candidates.length === 0) candidates = pool.filter((q) => !usedIds.has(q.id));
+  if (candidates.length === 0) candidates = pool;
 
   const picked = candidates[Math.floor(rng() * candidates.length)];
-  if (mode !== 'daily') rememberQuestion(picked.id);
+  if (!isDaily) rememberQuestion(picked.id);
   const { tier: _tier, ...question } = shuffleQuestionOptions(picked, rng).question as TieredQuestion;
   return { ...question, level };
 }

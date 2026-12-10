@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, PhoneCall, RefreshCw, Tv } from 'lucide-react';
+import { Users, PhoneCall, RefreshCw, Tv, Crown } from 'lucide-react';
 import type { Lifelines as LifelinesType, Language } from '../types';
 import { UI_TRANSLATIONS } from '../i18n/translations';
 
@@ -12,6 +12,9 @@ interface LifelinesProps {
   onUseSwap: () => void;
   onWatchAdExtraLifeline: () => void;
   disabled: boolean;
+  /** Pro: the extra lifeline needs no video */
+  isPro?: boolean;
+  extraTitle?: string;
 }
 
 export const Lifelines: React.FC<LifelinesProps> = ({
@@ -22,7 +25,9 @@ export const Lifelines: React.FC<LifelinesProps> = ({
   onUseExpert,
   onUseSwap,
   onWatchAdExtraLifeline,
-  disabled
+  disabled,
+  isPro = false,
+  extraTitle
 }) => {
   const t = UI_TRANSLATIONS[currentLanguage];
 
@@ -79,19 +84,24 @@ export const Lifelines: React.FC<LifelinesProps> = ({
         <RefreshCw size={22} />
       </button>
 
-      {/* Unity Rewarded Ad Extra Lifeline Button */}
+      {/* Extra 50:50: rewarded video, or free with Pro */}
       <button
         onClick={onWatchAdExtraLifeline}
         disabled={disabled || lifelines.rewardedExtra.used}
         className="lifeline-btn"
-        title={t.watchAdExtraLifeline}
-        style={{
+        title={extraTitle ?? t.watchAdExtraLifeline}
+        aria-label={extraTitle ?? t.watchAdExtraLifeline}
+        style={isPro ? {
+          background: 'var(--gold-gradient)',
+          borderColor: 'var(--gold-light)',
+          color: '#000'
+        } : {
           background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
           borderColor: '#34d399',
           color: '#ffffff'
         }}
       >
-        <Tv size={22} />
+        {isPro ? <Crown size={22} /> : <Tv size={22} />}
       </button>
     </div>
   );

@@ -1,6 +1,6 @@
 export type Language = 'it' | 'en' | 'es' | 'fr' | 'de';
 
-export type GameMode = 'classic' | 'super' | 'blitz' | 'daily';
+export type GameMode = 'classic' | 'super' | 'blitz' | 'daily' | 'daily2' | 'marathon' | 'pack';
 
 export interface LocalizedString {
   it: string;
@@ -97,4 +97,7 @@ export interface PlayerStats {
   correctAnswersCount: number;
   lifelinesUsedCount: number;
   achievements: string[];
+  /** Per category: [answered, correct] (detailed stats, Pro) */
+  categories?: Record<string, [number, number]>;
+  marathonBest?: number;
 }

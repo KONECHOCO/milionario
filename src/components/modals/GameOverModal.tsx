@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { Trophy, Tv, RotateCcw, AlertTriangle } from 'lucide-react';
+import { Trophy, Tv, RotateCcw, AlertTriangle, Crown } from 'lucide-react';
 import type { Language } from '../../types';
 import { UI_TRANSLATIONS } from '../../i18n/translations';
 
@@ -13,6 +13,8 @@ interface GameOverModalProps {
   onPlayAgain: () => void;
   onWatchAdRevive: () => void;
   onBackToMenu: () => void;
+  /** Pro: revive without a video, with this label */
+  proReviveLabel?: string;
 }
 
 export const GameOverModal: React.FC<GameOverModalProps> = ({
@@ -23,7 +25,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   currentLanguage,
   onPlayAgain,
   onWatchAdRevive,
-  onBackToMenu
+  onBackToMenu,
+  proReviveLabel
 }) => {
   const t = UI_TRANSLATIONS[currentLanguage];
 
@@ -127,8 +130,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                 boxShadow: '0 0 20px rgba(16, 185, 129, 0.5)'
               }}
             >
-              <Tv size={22} />
-              <span>{t.watchAdRevive}</span>
+              {proReviveLabel ? <Crown size={22} /> : <Tv size={22} />}
+              <span>{proReviveLabel ?? t.watchAdRevive}</span>
             </button>
           )}
 

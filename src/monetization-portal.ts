@@ -124,3 +124,18 @@ export async function showRewardedAd(): Promise<boolean> {
   if (!(await initializeMonetization())) return true
   return requestAd('rewarded')
 }
+
+/** Between answers the portal is in gameplay, so a midgame ad only runs at the end of a game. */
+export async function trackAdAction(): Promise<void> {
+  await showInterstitialAd()
+}
+
+// Milionario Pro exists only in the store apps: the portals never show it.
+const PORTAL_STATE = { native: false, isPro: false, proPrice: null as string | null, adsReady: ready, bannerHeight: 0, testAds: false }
+export const useMonetization = () => PORTAL_STATE
+export const isProNow = () => false
+export const buyPro = async () => false
+export const restorePro = async () => false
+export const refreshProStatus = async () => undefined
+export const showPrivacyOptions = async () => undefined
+export const toggleTestAds = () => false

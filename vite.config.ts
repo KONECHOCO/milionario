@@ -3,7 +3,7 @@ import { defineConfig, loadEnv } from 'vite'
 import { fileURLToPath } from 'node:url'
 
 // Web portal builds: VITE_PORTAL=crazygames|gamemonetize|itch (npm run build:<portal>) use
-// src/monetization-portal.ts instead of src/monetization.ts (Unity Ads on iOS).
+// src/monetization-portal.ts instead of src/monetization.ts (AdMob + Pro in the store apps).
 
 // GameMonetize: SDK_OPTIONS must exist before sdk.js loads; its events reach the app as 'gm-sdk'.
 // One ad at launch (preroll) once the SDK is ready: GameMonetize also uses it to verify the integration.
@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => {
       }] : []),
     ],
     resolve: portal ? {
-      alias: [{ find: /^\.\/monetization$/, replacement: fileURLToPath(new URL('./src/monetization-portal.ts', import.meta.url)) }],
+      alias: [{ find: /^(\.{1,2}\/)+monetization$/, replacement: fileURLToPath(new URL('./src/monetization-portal.ts', import.meta.url)) }],
     } : {},
   }
 })
