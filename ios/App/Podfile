@@ -18,6 +18,8 @@ end
 
 target 'App' do
   capacitor_pods
+  # required by @capacitor-community/admob 8 (not on CocoaPods trunk)
+  pod 'WebViewNativeUIEngine', :path => '../../node_modules/@webview-native-ui/engine'
 end
 
 post_install do |installer|
